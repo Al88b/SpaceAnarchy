@@ -62,9 +62,11 @@ jobs:
         # Starts the packaged game outside MSYS2 for a few seconds. If a DLL
         # is missing, Windows refuses to start it with STATUS_DLL_NOT_FOUND
         # (0xC0000135) or STATUS_ENTRYPOINT_NOT_FOUND (0xC0000139). Other exit
-        # codes are ignored: the build machine has no screen or sound card.
+        # codes only give a warning, because the build machine has no sound
+        # card or graphics card (a dummy audio driver stands in for the first).
         shell: pwsh
         run: |
+          $env:SDL_AUDIODRIVER = "dummy"
           $p = Start-Process -FilePath "dist\SpaceAnarchy\spaceanarchy.exe" -PassThru -WorkingDirectory $env:TEMP
           Start-Sleep -Seconds 5
           if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force; Write-Host "spaceanarchy.exe started"; exit 0 }
@@ -74,6 +76,7 @@ jobs:
             Write-Error "A DLL is missing from the package"
             exit 1
           }
+          Write-Host "::warning::spaceanarchy.exe quit early on the build machine (no display or sound hardware), but all its DLLs loaded" 
 
       - uses: actions/upload-artifact@v4
         with:
