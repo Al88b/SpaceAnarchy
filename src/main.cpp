@@ -8,16 +8,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "LTexture.h"
+#include "../include/LTexture.h"
 #include "LTexture.cpp"
-#include "FunctionDeclarations.h"
+#include "../include/FunctionDeclarations.h"
 #include "FunctionDefinitions.cpp"
-#include "Delegate.h"
+#include "../include/Delegate.h"
 #include "Dot.cpp"
-#include "Laser.h"
-#include "Explosion.h"
-#include "Debris.h"
-#include "Stage.h"
+#include "../include/Laser.h"
+#include "../include/Explosion.h"
+#include "../include/Debris.h"
+#include "../include/Stage.h"
 
 
 int main(int argc, char** args)
@@ -33,9 +33,9 @@ initGame();
 initHighScores();
 initHighscoreTable();
 initTitle();
-loadGameMusic("spaceAnarchy2.ogg");
-loadHighScoreMusic("highScoreMusic.ogg");
-loadBossMusic("TonyMusic.mp3");
+loadGameMusic("music/spaceAnarchy2.ogg");
+loadHighScoreMusic("music/highScoreMusic.ogg");
+loadBossMusic("music/TonyMusic.mp3");
 
 //Load media
 if(!loadMedia())
@@ -64,7 +64,7 @@ bool quit = false;
 		//The background scrolling offset
 		int scrollingOffset = 0;
 
-		laser.texture = loadTexture("playerLaser.png");
+		laser.texture = loadTexture("images/playerLaser.png");
 
                 Mix_Music *currentMusic = NULL;
 		//While application is running

@@ -1,6 +1,6 @@
 
-#include "LTexture.h"
-#include "FunctionDeclarations.h"
+#include "../include/LTexture.h"
+#include "../include/FunctionDeclarations.h"
 
 LTexture::LTexture()
 {
@@ -25,7 +25,7 @@ free();
 SDL_Texture* newTexture = NULL;
 
 //Load image at specified path
-SDL_Surface* loadedSurface = IMG_Load(path.c_str());
+SDL_Surface* loadedSurface = IMG_Load(dataPath(path).c_str());
 if(loadedSurface == NULL)
 {
 	printf("Unable to load image %s! SDL_image Error: %s\n", path.c_str(), IMG_GetError());

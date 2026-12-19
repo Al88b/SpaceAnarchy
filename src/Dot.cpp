@@ -1,8 +1,8 @@
 #ifndef DOT_CPP
 #define DOT_CPP
 
-#include "Dot.h"
-#include "FunctionDeclarations.h"
+#include "../include/Dot.h"
+#include "../include/FunctionDeclarations.h"
 
 Dot::Dot()
 {
