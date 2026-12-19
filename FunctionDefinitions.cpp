@@ -850,6 +850,9 @@ static int bulletHitFighter(Laser *b)
 			// RM enemies (RMBatWings.png) shout "Hey" when killed
 			else if(e->texture == rmTexture)
 				playSound(SND_RM_HEY, CH_ANY);
+			// Andrew enemies (PaafBatWings.png) growl when killed
+			else if(e->texture == paafTexture)
+				playSound(SND_EPSTEIN_GROWL, CH_ANY);
 			addPointsPod(e->x + e->w / 2, e->y + e->h / 2);
 			stage.score++;
 			highscore = MAX(stage.score,highscore);
