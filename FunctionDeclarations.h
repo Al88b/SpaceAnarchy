@@ -238,6 +238,8 @@ bool inputFire(void);
 bool inputConfirm(void);
 
 void startNewGame(void);
+void startLoseScreen(void);
+bool loseScreenActive(void);
 
 //Starts up SDL and creates window
 bool init();
