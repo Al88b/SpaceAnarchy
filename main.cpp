@@ -136,9 +136,9 @@ else if(myGameState == GAMESCREEN)
 	
 				if(lives <=0)
 				{
-				myGameState=HIGHSCORESCREEN;
-				addHighscore(stage.score);
-				//std::cout<<"myGameState = "<<myGameState<<std::endl;
+				// Show the LOSER screen for 3 seconds (fire disabled),
+				// then go to the high score screen as usual
+				startLoseScreen();
 				}
 			//Handle events on queue
 			while(SDL_PollEvent(&e) != 0)
@@ -174,7 +174,10 @@ else if(myGameState == GAMESCREEN)
 			
         prepareScene();
 
+	if(!loseScreenActive())
+	{
 	runEnemies();
+	}
 
         dot.delegate.logic();
 

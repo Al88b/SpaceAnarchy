@@ -132,6 +132,12 @@ static int winTimer = 0;
 static int fireLock = 0;
 static void winGame(void);
 
+// LOSER screen: shown for 3 seconds when the last life is lost. While it is
+// counting down, the keyboard and joypad fire buttons are ignored.
+#define LOSE_SCREEN_FRAMES (FPS * 3)
+static int loseTimer = 0;
+static void loseGame(void);
+
 static Laser       *boss = NULL;
 static bool         bossSpawned = false;
 static bool         bossEntering = false;
@@ -424,7 +430,16 @@ static void logic(void)
 		if(--winTimer <= 0)
 		winGame();
 		return;
-	}	
+	}
+
+	if(loseTimer > 0)
+	{
+		doExplosions();
+		doDebris();
+		if(--loseTimer <= 0)
+		loseGame();
+		return;
+	}
 
 	doPlayer();
 	
@@ -743,6 +758,17 @@ static void draw(void)
     drawSmallText(SCREEN_WIDTH / 2, smallY + 2 * lineGap, 255, 255, 255, TEXT_CENTER, 1.0f, "NOW GO FIGHT THE TALIBAN AND THE RUSSIANS");
     }
 
+    if(loseTimer > 0)
+    {
+    // Giant green LOSER: scale 9 makes each letter 162x252, so the
+    // 5 characters span 810 of the 1280px width.
+    drawSmallText(SCREEN_WIDTH / 2, 48, 0, 255, 0, TEXT_CENTER, 9.0f, "LOSER");
+    int smallY = SCREEN_HEIGHT / 2 + GLYPH_HEIGHT / 2 + 8;
+    int lineGap = (int)(GLYPH_HEIGHT * 1.0f) + 4;
+    drawSmallText(SCREEN_WIDTH / 2, smallY, 255, 255, 255, TEXT_CENTER, 1.0f, "THE NEW WORLD ORDER HAS VAPORISED ALL THE PUNKS, HIPPIES AND RAVERS.");
+    drawSmallText(SCREEN_WIDTH / 2, smallY + lineGap, 255, 255, 255, TEXT_CENTER, 1.0f, "MISERY WILL REIGN IN THE SOLAR SYSTEM FOR MILLENNIA");
+    }
+
     drawPointsPods();
    
 
@@ -981,6 +1007,8 @@ Debris *d;
 	destroySoundPlayed = false;
 
 	winTimer = 0;
+
+	loseTimer = 0;
 
 }
 
@@ -2112,6 +2140,10 @@ bool inputRight(void)
 // Fire: Left Ctrl, or A (Xbox) / Cross (PlayStation), or right trigger
 bool inputFire(void)
 {
+	// Fire buttons are disabled while the LOSER screen is showing
+	if(loseTimer > 0)
+		return false;
+
 	return dot.keyboard[SDL_SCANCODE_LCTRL]
 	    || padButton(SDL_CONTROLLER_BUTTON_A)
 	    || padAxis(SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > JOY_DEADZONE;
@@ -2142,6 +2174,26 @@ reveal = 0;
 resetTitleScroll();
 }
 
+}
+
+// Called once when the last life is lost: shows the LOSER screen
+void startLoseScreen(void)
+{
+if(loseTimer == 0)
+loseTimer = LOSE_SCREEN_FRAMES;
+}
+
+bool loseScreenActive(void)
+{
+return loseTimer > 0;
+}
+
+// After the LOSER screen: same as before, go to the high score screen
+// (which moves on to name entry if the score made the table)
+static void loseGame(void)
+{
+addHighscore(stage.score);
+myGameState = HIGHSCORESCREEN;
 }
 
 void startNewGame(void)
