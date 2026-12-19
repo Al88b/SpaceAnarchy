@@ -72,12 +72,17 @@ if ls "$FRAMEWORKS"/libSDL2* >/dev/null 2>&1 && ! ls "$FRAMEWORKS"/libSDL3* >/de
 			-x "$FRAMEWORKS/libSDL3.0.dylib" \
 			-d "$FRAMEWORKS/" \
 			-p @executable_path/../Frameworks/
+		# sdl2-compat asks for SDL3 as "libSDL3.dylib"
+		ln -sf libSDL3.0.dylib "$FRAMEWORKS/libSDL3.dylib"
+		echo "    sdl2-compat looks for: $(strings "$FRAMEWORKS"/libSDL2-2.0.0.dylib | grep -i 'sdl3\.' | grep -v ' ' | sort -u | tr '\n' ' ')"
+		echo "    sdl2-compat search paths: $(otool -l "$FRAMEWORKS"/libSDL2-2.0.0.dylib | awk '/LC_RPATH/{getline;getline;print $2}' | tr '\n' ' ')"
 	fi
 fi
 
 echo "==> Checking nothing still points outside the app"
 bad=0
 for f in "$CONTENTS/MacOS/spaceanarchy" "$FRAMEWORKS"/*.dylib; do
+	[ -L "$f" ] && continue
 	if otool -L "$f" | tail -n +2 | grep -E "/(opt/homebrew|usr/local)/"; then
 		echo "    ^ in $(basename "$f")" >&2
 		bad=1
@@ -90,6 +95,7 @@ done
 # developer certificate)
 echo "==> Signing (ad hoc)"
 for f in "$FRAMEWORKS"/*.dylib; do
+	[ -L "$f" ] && continue
 	codesign --force --sign - "$f"
 done
 codesign --force --sign - "$APP"
