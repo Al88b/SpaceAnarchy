@@ -90,17 +90,34 @@ else
 fi
 
 # ---- SDL2 libraries ----
+# If pkg-config knows a library but can't resolve something it depends on
+# (this happens with some Homebrew installs), use the library's install
+# folder directly; the test build below checks the result works.
+pc_libs=""
+direct_cflags=""
+direct_libs=""
 for lib in sdl2 SDL2_image SDL2_mixer; do
 	printf "checking for %s... " "$lib"
 	if pkg-config --exists "$lib"; then
 		pkg-config --modversion "$lib"
+		pc_libs="$pc_libs $lib"
+	elif libprefix=$(pkg-config --variable=prefix "$lib" 2>/dev/null) && [ -n "$libprefix" ]; then
+		echo "yes, in $libprefix"
+		pkg-config --print-errors --exists "$lib" 2>&1 | sed 's/^/    (pkg-config: /; s/$/)/'
+		case "$lib" in
+			sdl2) libname=SDL2 ;;
+			*)    libname=$lib ;;
+		esac
+		direct_cflags="$direct_cflags -I$libprefix/include -I$libprefix/include/SDL2"
+		direct_libs="$direct_libs -L$libprefix/lib -l$libname"
 	else
 		echo "no"; fail "$lib development files not found"
 	fi
 done
 
-SDL_CFLAGS=$(pkg-config --cflags sdl2 SDL2_image SDL2_mixer)
-SDL_LIBS=$(pkg-config --libs sdl2 SDL2_image SDL2_mixer)
+SDL_CFLAGS=$( [ -z "$pc_libs" ] || pkg-config --cflags $pc_libs )
+SDL_CFLAGS="$SDL_CFLAGS$direct_cflags"
+SDL_LIBS="$direct_libs $( [ -z "$pc_libs" ] || pkg-config --libs $pc_libs )"
 
 printf "checking that SDL2 programs build... "
 cat > "$tmpdir/sdl.cpp" <<'EOF'
