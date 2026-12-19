@@ -1,0 +1,5 @@
+# Build output
+/spaceanarchy
+/config.mk
+*.o
+a.out

@@ -1,6 +1,7 @@
 #ifndef FUNCTIONDECLARATIONS_H
 #define FUNCTIONDECLARATIONS_H
 
+#include "DataPath.h"
 #include "Laser.h"
 #include "Explosion.h"
 #include "Debris.h"
@@ -170,7 +171,7 @@ static Mix_Chunk *sounds[SND_MAX];
 
 void initFonts(void);
 
-void drawText(int x, int y, int r, int g, int b,int align, char *format, ...);
+void drawText(int x, int y, int r, int g, int b,int align, const char *format, ...);
 void drawSmallText(int x, int y, int r, int g, int b, int align, float scale, const char *text);
 
 static void drawHud(void);

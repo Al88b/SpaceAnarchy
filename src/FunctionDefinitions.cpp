@@ -1,11 +1,11 @@
 
 #include "Dot.cpp"
-#include "Laser.h"
-#include "Stage.h"
-#include "Explosion.h"
-#include "Debris.h"
-#include "Highscores.h"
-#include "Texture.h"
+#include "../include/Laser.h"
+#include "../include/Stage.h"
+#include "../include/Explosion.h"
+#include "../include/Debris.h"
+#include "../include/Highscores.h"
+#include "../include/Texture.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_mixer.h>
@@ -227,22 +227,22 @@ loadSounds();
 
 static void loadSounds(void)
 {
-sounds[SND_PLAYER_FIRE] = Mix_LoadWAV("334227__jradcoolness__laser.ogg");
-sounds[SND_ALIEN_FIRE] = Mix_LoadWAV("196914__dpoggioli__lasergun.ogg");
-sounds[SND_PLAYER_DIE] = Mix_LoadWAV("245372__quaker540__hq-explosion.ogg");
-sounds[SND_ALIEN_DIE] = Mix_LoadWAV("10 Guage Shotgun-SoundBible.com-74120584.ogg");
-sounds[SND_POINTS] = Mix_LoadWAV("powerUpSound.ogg");
-sounds[SND_DESTROY_ENEMIES] = Mix_LoadWAV("DestroyEnemies.ogg");
-sounds[SND_TRUMP_HEY] = Mix_LoadWAV("TrumpHey.ogg");
-sounds[SND_CHARLES_HEY] = Mix_LoadWAV("CharlesHey.ogg");
-sounds[SND_EPSTEIN_GROWL] = Mix_LoadWAV("EpsteinGrowl.ogg");
-sounds[SND_BUSH_HEY] = Mix_LoadWAV("BushHey.ogg");
-sounds[SND_RM_HEY] = Mix_LoadWAV("rmhey.ogg");
-sounds[SND_GET_TONY] = Mix_LoadWAV("GetTony.ogg");
+sounds[SND_PLAYER_FIRE] = Mix_LoadWAV(dataPath("sounds/334227__jradcoolness__laser.ogg").c_str());
+sounds[SND_ALIEN_FIRE] = Mix_LoadWAV(dataPath("sounds/196914__dpoggioli__lasergun.ogg").c_str());
+sounds[SND_PLAYER_DIE] = Mix_LoadWAV(dataPath("sounds/245372__quaker540__hq-explosion.ogg").c_str());
+sounds[SND_ALIEN_DIE] = Mix_LoadWAV(dataPath("sounds/10 Guage Shotgun-SoundBible.com-74120584.ogg").c_str());
+sounds[SND_POINTS] = Mix_LoadWAV(dataPath("sounds/powerUpSound.ogg").c_str());
+sounds[SND_DESTROY_ENEMIES] = Mix_LoadWAV(dataPath("sounds/DestroyEnemies.ogg").c_str());
+sounds[SND_TRUMP_HEY] = Mix_LoadWAV(dataPath("sounds/TrumpHey.ogg").c_str());
+sounds[SND_CHARLES_HEY] = Mix_LoadWAV(dataPath("sounds/CharlesHey.ogg").c_str());
+sounds[SND_EPSTEIN_GROWL] = Mix_LoadWAV(dataPath("sounds/EpsteinGrowl.ogg").c_str());
+sounds[SND_BUSH_HEY] = Mix_LoadWAV(dataPath("sounds/BushHey.ogg").c_str());
+sounds[SND_RM_HEY] = Mix_LoadWAV(dataPath("sounds/rmhey.ogg").c_str());
+sounds[SND_GET_TONY] = Mix_LoadWAV(dataPath("sounds/GetTony.ogg").c_str());
 }
 
 // make 2 functions for each track
-void loadGameMusic(char *filename)
+void loadGameMusic(const char *filename)
 {
 if(gameMusic != NULL)
 {
@@ -250,10 +250,10 @@ Mix_HaltMusic();
 Mix_FreeMusic(gameMusic);
 gameMusic = NULL;
 }
-gameMusic = Mix_LoadMUS(filename);
+gameMusic = Mix_LoadMUS(dataPath(filename).c_str());
 }
 
-void loadHighScoreMusic(char *filename)
+void loadHighScoreMusic(const char *filename)
 {
 if(highScoreMusic != NULL)
 {
@@ -261,10 +261,10 @@ Mix_HaltMusic();
 Mix_FreeMusic(highScoreMusic);
 highScoreMusic = NULL;
 }
-highScoreMusic = Mix_LoadMUS(filename);
+highScoreMusic = Mix_LoadMUS(dataPath(filename).c_str());
 }
 
-void loadBossMusic(char *filename)
+void loadBossMusic(const char *filename)
 {
 if(bossMusic != NULL)
 {
@@ -272,7 +272,7 @@ Mix_HaltMusic();
 Mix_FreeMusic(bossMusic);
 bossMusic = NULL;
 }
-bossMusic = Mix_LoadMUS(filename);
+bossMusic = Mix_LoadMUS(dataPath(filename).c_str());
 if(bossMusic == NULL)
 {
 printf("Failed to load boss music %s: %s\n", filename, Mix_GetError());
@@ -311,7 +311,7 @@ bool loadMedia()
 bool success = true;
 
 //Load background texture
-if(!gBGTexture.loadFromFile("space.png"))
+if(!gBGTexture.loadFromFile("images/space.png"))
 {
 	printf("Failed to load background texture!\n");
 	success = false;
@@ -402,7 +402,7 @@ SDL_Texture* texture;
 
 //SDL_LogMessage(SDL_LOG_CATEGORY_APPLICATION, SDL_LOG_PRIORITY_INFO, "Loading %s", filename);
 
-texture = IMG_LoadTexture(gRenderer, filename);
+texture = IMG_LoadTexture(gRenderer, dataPath(filename).c_str());
 
 return texture;
 
@@ -418,35 +418,35 @@ void initStage(void)
     stage.fighterTail = &stage.fighterHead;
     stage.bulletTail = &stage.bulletHead;
 
-    bulletTexture = loadTexture("playerBullet.png");
+    bulletTexture = loadTexture("images/playerBullet.png");
 
-    enemyTexture = loadTexture("enemy.png");
+    enemyTexture = loadTexture("images/enemy.png");
 
-    batTexture = loadTexture("TrumpBatWings.png");
+    batTexture = loadTexture("images/TrumpBatWings.png");
 
-    charlesTexture = loadTexture("CharlesBatWings.png");
+    charlesTexture = loadTexture("images/CharlesBatWings.png");
 
-    jeTexture = loadTexture("JeBatWings.png");
+    jeTexture = loadTexture("images/JeBatWings.png");
 
-    bushTexture = loadTexture("BushBatWings.png");
+    bushTexture = loadTexture("images/BushBatWings.png");
 
-    rmTexture = loadTexture("RMBatWings.png");
+    rmTexture = loadTexture("images/RMBatWings.png");
 
-    paafTexture = loadTexture("PaafBatWings.png");
+    paafTexture = loadTexture("images/PaafBatWings.png");
 
     currentEnemyTexture = batTexture;
 
-    alienBulletTexture = loadTexture("alienBullet.png");
+    alienBulletTexture = loadTexture("images/alienBullet.png");
 
-    bossBulletTexture = loadTexture("mhMissile.png");
+    bossBulletTexture = loadTexture("images/mhMissile.png");
 
-    playerTexture = loadTexture("player.png");
+    playerTexture = loadTexture("images/player.png");
 	
-    explosionTexture = loadTexture("explosion.png");
+    explosionTexture = loadTexture("images/explosion.png");
 
-    pointsTexture = loadTexture("points.png");
+    pointsTexture = loadTexture("images/points.png");
 
-    bossTexture = loadTexture("BossBatWings.png");
+    bossTexture = loadTexture("images/BossBatWings.png");
 
     resetStage();
 }
@@ -578,7 +578,7 @@ static void initPlayer()
 
     player->x = 100;
     player->y = 100;
-    player->texture = loadTexture("player.png");
+    player->texture = loadTexture("images/player.png");
     SDL_QueryTexture(player->texture, NULL, NULL, &player->w, &player->h);
     player->side = SIDE_PLAYER;
 }
@@ -912,7 +912,7 @@ SDL_Texture *loadTexture(char *filename)
 
 	//SDL_LogMessage(SDL_LOG_CATEGORY_APPLICATION, SDL_LOG_PRIORITY_INFO, "Loading %s", filename);
 
-	texture = IMG_LoadTexture(dot.renderer, filename);
+	texture = IMG_LoadTexture(dot.renderer, dataPath(filename).c_str());
 if(IMG_LoadTexture == 0)
 {
 std::cout<<"Image not loaded!"<<std::endl;
@@ -1337,10 +1337,10 @@ static void drawExplosions(void)
 
 void initFonts(void)
 {
-fontTexture = loadTexture("font.png");
+fontTexture = loadTexture("images/font.png");
 }
 
-void drawText(int x, int y, int r, int g, int b, int align, char *format, ...)
+void drawText(int x, int y, int r, int g, int b, int align, const char *format, ...)
 {
 	int      i, len, c;
 	SDL_Rect rect;
@@ -1566,7 +1566,7 @@ initSounds();
 initFonts();
 
 //move into gamestate loop
-//loadMusic("Mercury.ogg");
+//loadMusic("music/Mercury.ogg");
 //playMusic(1);
 }
 
@@ -1832,8 +1832,8 @@ void initTitle(void)
 dot.delegate.logicTitle = logicTitle;
 dot.delegate.drawTitle = drawTitle;
 
-sdl2Texture = loadTexture("sdl2.png");
-shooterTexture = loadTexture("shooter.png");
+sdl2Texture = loadTexture("images/sdl2.png");
+shooterTexture = loadTexture("images/shooter.png");
 
 timeout = FPS * 5;
 resetTitleScroll();

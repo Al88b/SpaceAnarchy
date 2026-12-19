@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Space Anarchy
+Comment=Side-scrolling space shooter
+Exec=@BINDIR@/spaceanarchy
+Icon=spaceanarchy
+Terminal=false
+Categories=Game;ArcadeGame;
