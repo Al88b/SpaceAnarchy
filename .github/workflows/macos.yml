@@ -47,22 +47,31 @@ jobs:
 
       - name: Check the app runs on its own
         # Removes Homebrew's SDL libraries, so the app can only use the copies
-        # inside it, then starts it for a few seconds and records which
-        # libraries it loaded. Any library loaded from Homebrew, or a missing
-        # one, fails the build.
+        # inside it, starts it, and lists the libraries the running game has
+        # open. A library opened from Homebrew, a missing one, or SDL not
+        # coming from inside the app fails the build.
         run: |
-          brew uninstall --ignore-dependencies --force sdl2 sdl2_image sdl2_mixer sdl3 >/dev/null 2>&1 || true
-          export SDL_AUDIODRIVER=dummy DYLD_PRINT_LIBRARIES=1
+          brew uninstall --ignore-dependencies --force sdl2 sdl2-compat sdl2_image sdl2_mixer sdl3 >/dev/null 2>&1 || true
+          export SDL_AUDIODRIVER=dummy
           "dist/Space Anarchy.app/Contents/MacOS/spaceanarchy" > run.log 2>&1 &
           pid=$!
-          sleep 6
-          if kill -0 $pid 2>/dev/null; then kill $pid; echo "The game started and kept running"; else wait $pid || echo "The game quit early with code $?"; fi
-          echo "--- libraries loaded from the app ---"
-          grep -i "Space Anarchy.app" run.log | sed 's/.*\/Contents\//  Contents\//' | sort -u || true
-          if grep -E "Library not loaded|image not found" run.log; then echo "::error::A library is missing from the app"; exit 1; fi
-          if grep -E "dyld.*(/opt/homebrew|/usr/local/(Cellar|opt|lib))" run.log; then echo "::error::The app loaded a library from Homebrew"; exit 1; fi
-          grep -qi "Contents/Frameworks/libSDL3" run.log || grep -qi "Contents/Frameworks/libSDL2" run.log \
-            || { echo "::error::SDL was not loaded from the app"; cat run.log; exit 1; }
+          sleep 8
+          if ! kill -0 $pid 2>/dev/null; then
+            wait $pid; code=$?
+            cat run.log
+            echo "::error::The game quit straight away (code $code)"
+            exit 1
+          fi
+          lsof -p $pid | awk '{print $NF}' | grep -E "\.dylib$" | sort -u > libs.txt
+          kill $pid
+          echo "--- libraries the running game has open from inside the app ---"
+          grep "Space Anarchy.app" libs.txt | sed 's/.*\/Contents\//  Contents\//'
+          if grep -E "^/(opt/homebrew|usr/local)/" libs.txt; then echo "::error::The game opened a library from Homebrew"; exit 1; fi
+          grep -q "Space Anarchy.app/Contents/Frameworks/libSDL2" libs.txt || { echo "::error::SDL2 is not coming from the app"; exit 1; }
+          if [ -f "dist/Space Anarchy.app/Contents/Frameworks/libSDL3.0.dylib" ]; then
+            grep -q "Space Anarchy.app/Contents/Frameworks/libSDL3" libs.txt || { echo "::error::SDL3 is not coming from the app"; cat run.log; exit 1; }
+          fi
+          echo "The game started and runs on the libraries inside the app"
 
       - uses: actions/upload-artifact@v4
         with:
