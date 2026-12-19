@@ -38,6 +38,45 @@ application menu under Games.
 - `make clean` deletes the built program; `make distclean` also removes the
   settings written by `./configure`
 
+## Installing on macOS
+
+Download `SpaceAnarchy-<version>-macOS-arm64.dmg` (Apple Silicon: M1 and
+later) or `SpaceAnarchy-<version>-macOS-x86_64.dmg` (Intel Macs) from the
+[Releases page](https://github.com/Al88b/sidescrollingspaceshooter/releases)
+(or, for any commit, from the **macOS installer** run on the Actions tab,
+under Artifacts). Open it and drag **Space Anarchy** into **Applications**.
+
+The app isn't signed with an Apple developer certificate, so the first time
+you open it macOS will refuse. Go to **System Settings > Privacy & Security**,
+scroll down, and choose **Open Anyway** next to the Space Anarchy message.
+(Or, in Terminal: `xattr -dr com.apple.quarantine "/Applications/Space Anarchy.app"`.)
+
+### Building the macOS version yourself
+
+1. Install the Xcode command line tools and [Homebrew](https://brew.sh), then
+   the libraries:
+
+   ```
+   xcode-select --install
+   brew install pkg-config sdl2 sdl2_image sdl2_mixer dylibbundler
+   ```
+
+2. From this folder:
+
+   ```
+   ./configure
+   make dmg
+   ```
+
+`dist/` then holds `Space Anarchy.app` and the `.dmg` installer. `make app`
+builds just the app. `make` and `sudo make install` also work as on Linux,
+for a command-line `spaceanarchy` that uses Homebrew's libraries.
+
+### Publishing a release
+
+Push a tag such as `v1.2.0`. The **macOS installer** workflow builds both
+disk images and attaches them to a GitHub Release for that tag.
+
 ## Controls
 
 Arrow keys to move, Left Ctrl to fire. A joypad also works: left stick or
@@ -54,7 +93,11 @@ include/                  header files
 data/images/              sprites, font and background
 data/sounds/              sound effects
 data/music/               background music
+macos/                    macOS icon, Info.plist and app/installer build script
+.github/workflows/        builds the macOS installers on GitHub Actions
 ```
 
 At run time the game looks for its data in `$SPACEANARCHY_DATA` if that is
-set, then in the directory chosen by `./configure`, then in `./data`.
+set, then in a `data` folder where SDL says the program lives (inside the
+macOS app, `Contents/Resources`), then in the directory chosen by
+`./configure`, then in `./data`.

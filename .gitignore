@@ -3,3 +3,4 @@
 /config.mk
 *.o
 a.out
+/dist/

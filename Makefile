@@ -5,6 +5,7 @@
 #   make install       install the game (may need sudo)
 #
 # Other targets: make run, make uninstall, make clean, make distclean
+# On macOS: make app (builds Space Anarchy.app), make dmg (builds the installer)
 # DESTDIR is supported for packaging: make install DESTDIR=/tmp/pkg
 
 ifeq ($(wildcard config.mk),)
@@ -29,7 +30,7 @@ INSTALL      = install
 APPDIR       = $(PREFIX)/share/applications
 ICONDIR      = $(PREFIX)/share/pixmaps
 
-.PHONY: all run install uninstall clean distclean
+.PHONY: all run install uninstall clean distclean app dmg
 
 all: $(PROGRAM)
 
@@ -65,8 +66,16 @@ uninstall:
 	rm -f "$(DESTDIR)$(APPDIR)/spaceanarchy.desktop"
 	rm -f "$(DESTDIR)$(ICONDIR)/spaceanarchy.png"
 
+# macOS: a self-contained app bundle, and a disk image to install it from
+app: $(PROGRAM)
+	sh macos/build-app.sh app
+
+dmg: $(PROGRAM)
+	sh macos/build-app.sh dmg
+
 clean:
 	rm -f $(PROGRAM) *.o
+	rm -rf dist
 
 distclean: clean
 	rm -f config.mk

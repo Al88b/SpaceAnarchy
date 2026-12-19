@@ -51,6 +51,7 @@ To install the libraries the game needs:
   Debian / Ubuntu / Mint:  sudo apt install g++ make pkg-config libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev
   Fedora:                  sudo dnf install gcc-c++ make pkgconf-pkg-config SDL2-devel SDL2_image-devel SDL2_mixer-devel
   Arch:                    sudo pacman -S gcc make pkgconf sdl2 sdl2_image sdl2_mixer
+  macOS (Homebrew):        xcode-select --install; brew install pkg-config sdl2 sdl2_image sdl2_mixer
 EOF
 	exit 1
 }
@@ -142,3 +143,8 @@ echo "  debug build:          $debug"
 echo ""
 echo "Now type 'make', then 'make install'."
 echo "(Installing under $prefix may need 'sudo make install'.)"
+if [ "$(uname -s 2>/dev/null)" = Darwin ]; then
+	echo ""
+	echo "On macOS, 'make app' builds Space Anarchy.app and 'make dmg' builds"
+	echo "the drag-to-Applications disk image installer."
+fi
