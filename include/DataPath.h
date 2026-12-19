@@ -6,13 +6,16 @@
 // Every file is named relative to the data directory, for example
 // dataPath("images/player.png"). The data directory is searched in this order:
 //   1. $SPACEANARCHY_DATA, if it is set
-//   2. the directory chosen by ./configure (SPACEANARCHY_DATADIR), where
+//   2. a "data" folder next to the game program, which is how the Windows
+//      installer lays the game out (wherever the user chose to install it)
+//   3. the directory chosen by ./configure (SPACEANARCHY_DATADIR), where
 //      "make install" puts the files
-//   3. ./data, so the game also runs straight from the source tree after "make"
+//   4. ./data, so the game also runs straight from the source tree after "make"
 
 #include <string>
 #include <stdlib.h>
 #include <sys/stat.h>
+#include <SDL2/SDL.h>
 
 #ifndef SPACEANARCHY_DATADIR
 #define SPACEANARCHY_DATADIR "data"
@@ -24,6 +27,25 @@ static inline bool dataFileExists(const std::string &path)
 	return stat(path.c_str(), &st) == 0;
 }
 
+// The folder holding the game program, with a trailing separator,
+// or "" if SDL cannot tell
+static inline const std::string &programDir(void)
+{
+	static bool looked = false;
+	static std::string dir;
+	if(!looked)
+	{
+		looked = true;
+		char *base = SDL_GetBasePath();
+		if(base != NULL)
+		{
+			dir = base;
+			SDL_free(base);
+		}
+	}
+	return dir;
+}
+
 static inline std::string dataPath(const std::string &relative)
 {
 	const char *env = getenv("SPACEANARCHY_DATA");
@@ -32,6 +54,13 @@ static inline std::string dataPath(const std::string &relative)
 		std::string p = std::string(env) + "/" + relative;
 		if(dataFileExists(p))
 			return p;
+	}
+
+	if(!programDir().empty())
+	{
+		std::string beside = programDir() + "data/" + relative;
+		if(dataFileExists(beside))
+			return beside;
 	}
 
 	std::string installed = std::string(SPACEANARCHY_DATADIR) + "/" + relative;

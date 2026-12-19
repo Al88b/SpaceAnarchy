@@ -3,3 +3,6 @@
 /config.mk
 *.o
 a.out
+/spaceanarchy.exe
+/windows/*.o
+/dist/

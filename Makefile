@@ -15,7 +15,12 @@ else
 include config.mk
 endif
 
-PROGRAM = spaceanarchy
+PROGRAM = spaceanarchy$(EXEEXT)
+
+# On Windows the icon is compiled into the program with windres
+ifneq ($(WINDRES),)
+RESOBJ = windows/spaceanarchy.res.o
+endif
 
 # The game is built as a single translation unit: src/main.cpp #includes the
 # other .cpp files, so only main.cpp is compiled, but all of them are
@@ -33,10 +38,13 @@ ICONDIR      = $(PREFIX)/share/pixmaps
 
 all: $(PROGRAM)
 
-$(PROGRAM): $(SOURCES) $(HEADERS) config.mk
+$(PROGRAM): $(SOURCES) $(HEADERS) config.mk $(RESOBJ)
 	$(CXX) $(CXXFLAGS) $(SDL_CFLAGS) -Iinclude \
 		-DSPACEANARCHY_DATADIR='"$(DATADIR)"' \
-		src/main.cpp -o $@ $(LDFLAGS) $(SDL_LIBS)
+		src/main.cpp $(RESOBJ) -o $@ $(LDFLAGS) $(SDL_LIBS)
+
+windows/spaceanarchy.res.o: windows/spaceanarchy.rc windows/spaceanarchy.ico
+	$(WINDRES) $< -O coff -o $@
 
 # Play without installing: uses the files in ./data
 run: $(PROGRAM)
@@ -66,7 +74,8 @@ uninstall:
 	rm -f "$(DESTDIR)$(ICONDIR)/spaceanarchy.png"
 
 clean:
-	rm -f $(PROGRAM) *.o
+	rm -f spaceanarchy spaceanarchy.exe *.o windows/*.o
+	rm -rf dist
 
 distclean: clean
 	rm -f config.mk
