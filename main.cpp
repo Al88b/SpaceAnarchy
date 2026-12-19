@@ -35,6 +35,7 @@ initHighscoreTable();
 initTitle();
 loadGameMusic("spaceAnarchy2.ogg");
 loadHighScoreMusic("highScoreMusic.ogg");
+loadBossMusic("TonyMusic.mp3");
 
 //Load media
 if(!loadMedia())
@@ -69,7 +70,7 @@ bool quit = false;
 		//While application is running
 		while(!quit)
 		{
-		Mix_Music *wanted = (myGameState == GAMESCREEN) ? gameMusic : highScoreMusic;
+		Mix_Music *wanted = (myGameState == GAMESCREEN) ? currentGameMusic() : highScoreMusic;
 		
 		if(wanted != currentMusic)
 		{
