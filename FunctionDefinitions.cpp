@@ -101,6 +101,9 @@ static Uint32 gameStartTicks = 0;
 
 static bool destroySoundPlayed = false;
 
+// GetTony.ogg plays 1 second before the boss appears
+static bool bossWarningPlayed = false;
+
 int lives = 5;
 
 bool right;
@@ -234,6 +237,7 @@ sounds[SND_CHARLES_HEY] = Mix_LoadWAV("CharlesHey.ogg");
 sounds[SND_EPSTEIN_GROWL] = Mix_LoadWAV("EpsteinGrowl.ogg");
 sounds[SND_BUSH_HEY] = Mix_LoadWAV("BushHey.ogg");
 sounds[SND_RM_HEY] = Mix_LoadWAV("rmhey.ogg");
+sounds[SND_GET_TONY] = Mix_LoadWAV("GetTony.ogg");
 }
 
 // make 2 functions for each track
@@ -1008,6 +1012,8 @@ Debris *d;
 	gameStartTicks = 0;
 	
 	destroySoundPlayed = false;
+
+	bossWarningPlayed = false;
 
 	winTimer = 0;
 
@@ -1865,6 +1871,12 @@ else if(wave2)
 	currentEnemyTexture = charlesTexture;
 else
 	currentEnemyTexture = batTexture;
+
+if(!bossWarningPlayed && elapsed >= BOSS_SPAWN_MS - 1000)
+{
+playSound(SND_GET_TONY, CH_ANY);
+bossWarningPlayed = true;
+}
 
 if(elapsed >= BOSS_SPAWN_MS && !bossSpawned)
 {
