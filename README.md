@@ -56,16 +56,17 @@ isn't code-signed. Choose **More info**, then **Run anyway**.
 
 ### Building the Windows version yourself
 
-1. Install [MSYS2](https://www.msys2.org) and open the **MSYS2 MINGW64** shell.
-2. Install the compiler, SDL2 and NSIS:
+1. Install [MSYS2](https://www.msys2.org) and open the **MSYS2 UCRT64** shell.
+2. Install the compiler and SDL2:
 
    ```
-   pacman -S --needed make zip mingw-w64-x86_64-gcc mingw-w64-x86_64-pkgconf \
-       mingw-w64-x86_64-SDL2 mingw-w64-x86_64-SDL2_image \
-       mingw-w64-x86_64-SDL2_mixer mingw-w64-x86_64-nsis
+   pacman -S --needed make zip mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-pkgconf \
+       mingw-w64-ucrt-x86_64-SDL2 mingw-w64-ucrt-x86_64-SDL2_image \
+       mingw-w64-ucrt-x86_64-SDL2_mixer
    ```
 
-3. From this folder, run:
+3. Install [NSIS](https://nsis.sourceforge.io), which makes the installer.
+4. From this folder, run:
 
    ```
    windows/build-installer.sh

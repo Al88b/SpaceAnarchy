@@ -50,7 +50,7 @@ To install the libraries the game needs:
   Debian / Ubuntu / Mint:  sudo apt install g++ make pkg-config libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev
   Fedora:                  sudo dnf install gcc-c++ make pkgconf-pkg-config SDL2-devel SDL2_image-devel SDL2_mixer-devel
   Arch:                    sudo pacman -S gcc make pkgconf sdl2 sdl2_image sdl2_mixer
-  Windows (MSYS2 MINGW64): pacman -S make mingw-w64-x86_64-gcc mingw-w64-x86_64-pkgconf mingw-w64-x86_64-SDL2 mingw-w64-x86_64-SDL2_image mingw-w64-x86_64-SDL2_mixer
+  Windows (MSYS2 UCRT64): pacman -S make mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-SDL2 mingw-w64-ucrt-x86_64-SDL2_image mingw-w64-ucrt-x86_64-SDL2_mixer
 EOF
 	exit 1
 }

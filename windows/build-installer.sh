@@ -2,12 +2,14 @@
 #
 # Builds the Windows version of Space Anarchy and its installer.
 #
-# Run this from an MSYS2 "MINGW64" shell (https://www.msys2.org) after
+# Run this from an MSYS2 "UCRT64" shell (https://www.msys2.org) after
 # installing the tools and libraries once:
 #
-#   pacman -S --needed make zip mingw-w64-x86_64-gcc mingw-w64-x86_64-pkgconf \
-#       mingw-w64-x86_64-SDL2 mingw-w64-x86_64-SDL2_image \
-#       mingw-w64-x86_64-SDL2_mixer mingw-w64-x86_64-nsis
+#   pacman -S --needed make zip mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-pkgconf \
+#       mingw-w64-ucrt-x86_64-SDL2 mingw-w64-ucrt-x86_64-SDL2_image \
+#       mingw-w64-ucrt-x86_64-SDL2_mixer
+#
+# and NSIS from https://nsis.sourceforge.io (the normal Windows installer).
 #
 # Then, from the top of the source tree:
 #
@@ -40,7 +42,7 @@ cp -r data "$DIST/data"
 # libraries the program links to; SDL_mixer and SDL_image can also load codec
 # libraries at run time, so those are copied too if present, and then the
 # DLLs those need, until nothing new turns up.
-prefix=${MINGW_PREFIX:-/mingw64}
+prefix=${MINGW_PREFIX:-/ucrt64}
 bindir="$prefix/bin"
 
 copy_deps()
@@ -74,12 +76,19 @@ else
 fi
 
 echo "==> Making the installer"
+MAKENSIS=
 if command -v makensis >/dev/null 2>&1; then
-	makensis -V2 -DVERSION="$VERSION" windows/installer.nsi
+	MAKENSIS=makensis
 else
-	echo "makensis not found: pacman -S mingw-w64-x86_64-nsis" >&2
+	for d in "/c/Program Files (x86)/NSIS" "/c/Program Files/NSIS"; do
+		if [ -x "$d/makensis.exe" ]; then MAKENSIS="$d/makensis.exe"; break; fi
+	done
+fi
+if [ -z "$MAKENSIS" ]; then
+	echo "makensis not found: install NSIS from https://nsis.sourceforge.io" >&2
 	exit 1
 fi
+"$MAKENSIS" -V2 -DVERSION="$VERSION" windows/installer.nsi
 
 echo ""
 echo "Done:"
