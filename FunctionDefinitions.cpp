@@ -220,6 +220,7 @@ void initSounds(void)
 memset(sounds, 0, sizeof(Mix_Chunk*) * SND_MAX);
 gameMusic = NULL;
 highScoreMusic = NULL;
+bossMusic = NULL;
 
 loadSounds();
 }
@@ -261,6 +262,32 @@ Mix_FreeMusic(highScoreMusic);
 highScoreMusic = NULL;
 }
 highScoreMusic = Mix_LoadMUS(filename);
+}
+
+void loadBossMusic(char *filename)
+{
+if(bossMusic != NULL)
+{
+Mix_HaltMusic();
+Mix_FreeMusic(bossMusic);
+bossMusic = NULL;
+}
+bossMusic = Mix_LoadMUS(filename);
+if(bossMusic == NULL)
+{
+printf("Failed to load boss music %s: %s\n", filename, Mix_GetError());
+}
+}
+
+// Music for the game screen: TonyMusic.mp3 while the boss is alive,
+// otherwise the normal game music
+Mix_Music *currentGameMusic(void)
+{
+if(boss != NULL && bossMusic != NULL)
+{
+return bossMusic;
+}
+return gameMusic;
 }
 
 void playGameMusic(int loop)

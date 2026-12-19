@@ -163,6 +163,9 @@ static Mix_Music *gameMusic;
 
 static Mix_Music *highScoreMusic;
 
+// Plays while the boss is on screen (TonyMusic.mp3)
+static Mix_Music *bossMusic;
+
 static Mix_Chunk *sounds[SND_MAX];
 
 void initFonts(void);
