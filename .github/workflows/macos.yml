@@ -1,5 +1,7 @@
 # Builds the macOS app and its disk-image installer on every push and pull
-# request, for Apple Silicon and for Intel Macs.
+# request, for Apple Silicon Macs (every Mac sold since 2020). Homebrew no
+# longer provides ready-built libraries for Intel Macs, so an Intel build has
+# to compile them all from source; build one on an Intel Mac with "make dmg".
 #
 # The .dmg files are attached to each run as downloadable artifacts (Actions
 # tab > the run > Artifacts). Pushing a tag such as v1.2.0 also publishes them
@@ -19,13 +21,7 @@ permissions:
 
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: macos-latest       # Apple Silicon
-          - runner: macos-15-intel     # Intel
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-latest   # Apple Silicon
 
     steps:
       - uses: actions/checkout@v4

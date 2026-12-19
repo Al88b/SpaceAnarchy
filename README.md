@@ -40,8 +40,8 @@ application menu under Games.
 
 ## Installing on macOS
 
-Download `SpaceAnarchy-<version>-macOS-arm64.dmg` (Apple Silicon: M1 and
-later) or `SpaceAnarchy-<version>-macOS-x86_64.dmg` (Intel Macs) from the
+Download `SpaceAnarchy-<version>-macOS-arm64.dmg` (for Apple Silicon Macs:
+M1 and later) from the
 [Releases page](https://github.com/Al88b/sidescrollingspaceshooter/releases)
 (or, for any commit, from the **macOS installer** run on the Actions tab,
 under Artifacts). Open it and drag **Space Anarchy** into **Applications**.
@@ -50,6 +50,10 @@ The app isn't signed with an Apple developer certificate, so the first time
 you open it macOS will refuse. Go to **System Settings > Privacy & Security**,
 scroll down, and choose **Open Anyway** next to the Space Anarchy message.
 (Or, in Terminal: `xattr -dr com.apple.quarantine "/Applications/Space Anarchy.app"`.)
+
+Intel Macs aren't built automatically, because Homebrew no longer has
+ready-built libraries for them; follow the steps below on an Intel Mac to
+build one (Homebrew will compile the libraries first, which takes a while).
 
 ### Building the macOS version yourself
 
@@ -74,8 +78,8 @@ for a command-line `spaceanarchy` that uses Homebrew's libraries.
 
 ### Publishing a release
 
-Push a tag such as `v1.2.0`. The **macOS installer** workflow builds both
-disk images and attaches them to a GitHub Release for that tag.
+Push a tag such as `v1.2.0`. The **macOS installer** workflow builds the
+disk image and attaches it to a GitHub Release for that tag.
 
 ## Controls
 
