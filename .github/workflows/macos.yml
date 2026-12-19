@@ -62,7 +62,7 @@ jobs:
             echo "::error::The game quit straight away (code $code)"
             exit 1
           fi
-          lsof -p $pid | awk '{print $NF}' | grep -E "\.dylib$" | sort -u > libs.txt
+          lsof -p $pid -Fn | sed -n 's/^n//p' | grep -E "\.dylib$" | sort -u > libs.txt
           kill $pid
           echo "--- libraries the running game has open from inside the app ---"
           grep "Space Anarchy.app" libs.txt | sed 's/.*\/Contents\//  Contents\//'
