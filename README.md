@@ -40,10 +40,17 @@ application menu under Games.
 
 ## Installing on Windows
 
-Download `SpaceAnarchy-Setup-<version>.exe` from the
+If you downloaded this folder as a zip (**Code > Download ZIP** on GitHub),
+unzip it and double-click `SpaceAnarchy-Setup.exe` in the top folder. It is
+rebuilt automatically whenever the game changes, so it always matches the
+code next to it.
+
+You can also download `SpaceAnarchy-Setup-<version>.exe` from the
 [Releases page](https://github.com/Al88b/sidescrollingspaceshooter/releases)
 (or, for any commit, from the **Windows installer** run on the Actions tab,
-under Artifacts) and run it. It installs the game under Program Files, adds
+under Artifacts) and run it.
+
+The installer puts the game under Program Files, adds
 it to the Start Menu, can add a desktop shortcut, and registers an
 uninstaller in Settings > Apps.
 
@@ -98,6 +105,7 @@ include/                  header files
 data/images/              sprites, font and background
 data/sounds/              sound effects
 data/music/               background music
+SpaceAnarchy-Setup.exe    Windows installer (rebuilt by GitHub Actions)
 windows/                  Windows icon, installer script and build script
 .github/workflows/        builds the Windows installer on GitHub Actions
 ```

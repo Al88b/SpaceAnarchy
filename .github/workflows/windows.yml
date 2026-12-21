@@ -85,6 +85,38 @@ jobs:
             dist/SpaceAnarchy-Setup-*.exe
             dist/SpaceAnarchy-*-portable.zip
 
+      - name: Put the installer in the branch
+        # Commits the installer to the top of the branch as
+        # SpaceAnarchy-Setup.exe, so it is included when someone downloads the
+        # branch with Code > Download ZIP. Only runs on branch pushes, and only
+        # when the game, its data or the installer changed, so the repository
+        # doesn't gain a new copy of a ~25 MB file on every push. Pushes made
+        # with GITHUB_TOKEN don't start another workflow run.
+        if: github.event_name == 'push' && github.ref_type == 'branch'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          rebuild=yes
+          # The checkout is shallow, so fetch the previous tip to compare with
+          if [ -f SpaceAnarchy-Setup.exe ] && [ -n "$BEFORE" ] && \
+             git fetch --no-tags --depth=1 origin "$BEFORE" 2>/dev/null; then
+            if ! git diff --name-only "$BEFORE" HEAD | \
+                 grep -Eq '^(src|include|data|windows)/|^(Makefile|configure)$'; then
+              rebuild=no
+            fi
+          fi
+          if [ "$rebuild" = no ]; then
+            echo "Game files unchanged; keeping the installer already in the branch"
+            exit 0
+          fi
+          cp dist/SpaceAnarchy-Setup-*.exe SpaceAnarchy-Setup.exe
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add SpaceAnarchy-Setup.exe
+          git commit -m "Update SpaceAnarchy-Setup.exe [skip ci]"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+
       - name: Publish a release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
