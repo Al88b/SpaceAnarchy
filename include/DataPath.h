@@ -6,9 +6,10 @@
 // Every file is named relative to the data directory, for example
 // dataPath("images/player.png"). The data directory is searched in this order:
 //   1. $SPACEANARCHY_DATA, if it is set
-//   2. a "data" folder in the folder SDL_GetBasePath() reports. Inside the
-//      macOS app bundle that is Space Anarchy.app/Contents/Resources, so the
-//      app works wherever the user drags it
+//   2. a "data" folder in the folder SDL_GetBasePath() reports: next to the
+//      program on Windows (wherever the installer put it), and
+//      Space Anarchy.app/Contents/Resources inside the macOS app, so the app
+//      works wherever the user drags it
 //   3. the directory chosen by ./configure (SPACEANARCHY_DATADIR), where
 //      "make install" puts the files
 //   4. ./data, so the game also runs straight from the source tree after "make"

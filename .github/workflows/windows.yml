@@ -1,0 +1,131 @@
+# Builds the Windows installer on every push and pull request.
+#
+# The installer and a portable zip are attached to each run as a downloadable
+# artifact (Actions tab > the run > Artifacts). Pushing a tag such as v1.2.0
+# also publishes them on a GitHub Release with that version number.
+
+name: Windows installer
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          path-type: inherit
+          install: >-
+            make
+            zip
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-SDL2
+            mingw-w64-ucrt-x86_64-SDL2_image
+            mingw-w64-ucrt-x86_64-SDL2_mixer
+
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
+          Add-Content $env:GITHUB_PATH "${env:ProgramFiles(x86)}\NSIS"
+
+      - name: Work out the version
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            v="${GITHUB_REF_NAME#v}"
+          else
+            v="1.0.0"
+          fi
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+
+      - name: Build the game and installer
+        run: sh windows/build-installer.sh
+
+      - name: Check every DLL the game needs is packaged
+        # Starts the packaged game outside MSYS2 for a few seconds. If a DLL
+        # is missing, Windows refuses to start it with STATUS_DLL_NOT_FOUND
+        # (0xC0000135) or STATUS_ENTRYPOINT_NOT_FOUND (0xC0000139). Other exit
+        # codes only give a warning, because the build machine has no sound
+        # card or graphics card (a dummy audio driver stands in for the first).
+        shell: pwsh
+        run: |
+          $env:SDL_AUDIODRIVER = "dummy"
+          $p = Start-Process -FilePath "dist\SpaceAnarchy\spaceanarchy.exe" -PassThru -WorkingDirectory $env:TEMP
+          Start-Sleep -Seconds 5
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force; Write-Host "spaceanarchy.exe started"; exit 0 }
+          $code = $p.ExitCode
+          Write-Host ("spaceanarchy.exe exited with code 0x{0:X8}" -f $code)
+          if ($code -eq -1073741515 -or $code -eq -1073741511) {
+            Write-Error "A DLL is missing from the package"
+            exit 1
+          }
+          Write-Host "::warning::spaceanarchy.exe quit early on the build machine (no display or sound hardware), but all its DLLs loaded" 
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SpaceAnarchy-Windows-${{ env.VERSION }}
+          path: |
+            dist/SpaceAnarchy-Setup-*.exe
+            dist/SpaceAnarchy-*-portable.zip
+
+      - name: Put the installer in the branch
+        # Commits the installer to the top of the branch as
+        # SpaceAnarchy-Setup.exe, so it is included when someone downloads the
+        # branch with Code > Download ZIP. Only runs on branch pushes, and only
+        # when the game, its data or the installer changed, so the repository
+        # doesn't gain a new copy of a ~25 MB file on every push. Pushes made
+        # with GITHUB_TOKEN don't start another workflow run.
+        if: github.event_name == 'push' && github.ref_type == 'branch'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          rebuild=yes
+          # The checkout is shallow, so fetch the previous tip to compare with
+          if [ -f SpaceAnarchy-Setup.exe ] && [ -n "$BEFORE" ] && \
+             git fetch --no-tags --depth=1 origin "$BEFORE" 2>/dev/null; then
+            if ! git diff --name-only "$BEFORE" HEAD | \
+                 grep -Eq '^(src|include|data|windows)/|^(Makefile|configure)$'; then
+              rebuild=no
+            fi
+          fi
+          if [ "$rebuild" = no ]; then
+            echo "Game files unchanged; keeping the installer already in the branch"
+            exit 0
+          fi
+          cp dist/SpaceAnarchy-Setup-*.exe SpaceAnarchy-Setup.exe
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add SpaceAnarchy-Setup.exe
+          git commit -m "Update SpaceAnarchy-Setup.exe [skip ci]"
+          # The macOS workflow may have pushed its disk image meanwhile
+          for try in 1 2 3; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && \
+              git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 5
+          done
+          exit 1
+
+      - name: Publish a release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/SpaceAnarchy-Setup-*.exe
+            dist/SpaceAnarchy-*-portable.zip
