@@ -137,7 +137,7 @@ else if(myGameState == GAMESCREEN)
 	
 				if(lives <=0)
 				{
-				// Show the LOSER screen for 3 seconds (fire disabled),
+				// Show the LOSER screen for 7 seconds (fire disabled),
 				// then go to the high score screen as usual
 				startLoseScreen();
 				}

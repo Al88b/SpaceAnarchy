@@ -135,9 +135,9 @@ static int winTimer = 0;
 static int fireLock = 0;
 static void winGame(void);
 
-// LOSER screen: shown for 3 seconds when the last life is lost. While it is
+// LOSER screen: shown for 7 seconds when the last life is lost. While it is
 // counting down, the keyboard and joypad fire buttons are ignored.
-#define LOSE_SCREEN_FRAMES (FPS * 3)
+#define LOSE_SCREEN_FRAMES (FPS * 7)
 static int loseTimer = 0;
 static void loseGame(void);
 
