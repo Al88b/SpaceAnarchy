@@ -2,7 +2,60 @@
 
 A side-scrolling space shooter written in C++ with SDL2.
 
-## Installing on Linux
+## Installing
+
+If you downloaded this folder as a zip (**Code > Download ZIP** on GitHub),
+unzip it first. The installers are in the top folder:
+
+| System | File to open |
+|---|---|
+| Windows 10 / 11 (64-bit) | `SpaceAnarchy-Setup.exe` |
+| macOS on Apple Silicon (M1 and later) | `SpaceAnarchy-macos-arm64.dmg` |
+| Linux | none: build it from this folder (see below; it takes a minute) |
+
+Both installers are rebuilt automatically whenever the game changes, so they
+always match the code beside them. They are also on the
+[Releases page](https://github.com/Al88b/sidescrollingspaceshooter/releases)
+for each tagged version.
+
+### Windows
+
+1. Double-click `SpaceAnarchy-Setup.exe`.
+2. Windows may show a blue **Windows protected your PC** box, because the
+   installer isn't code-signed. Choose **More info**, then **Run anyway**.
+3. Follow the installer. It puts the game in Program Files, adds it to the
+   Start Menu, and can add a desktop shortcut.
+
+To uninstall, go to **Settings > Apps > Installed apps**, find Space Anarchy,
+and choose **Uninstall**.
+
+If you'd rather not install anything, the `SpaceAnarchy-<version>-portable.zip`
+on the Releases page holds the same game: unzip it anywhere and run
+`spaceanarchy.exe`.
+
+### macOS
+
+1. Double-click `SpaceAnarchy-macos-arm64.dmg`. A window opens showing
+   **Space Anarchy** and an **Applications** folder.
+2. Drag **Space Anarchy** onto **Applications**. That installs it.
+3. Eject the disk image (the eject button next to it in Finder's sidebar).
+4. Open Space Anarchy from Launchpad or the Applications folder.
+
+The app isn't signed with an Apple developer certificate, so the first time
+you open it macOS says it can't verify it. Choose **Done**, then go to
+**System Settings > Privacy & Security**, scroll down, and choose
+**Open Anyway** next to the Space Anarchy message. You only need to do this
+once. (Or, in Terminal:
+`xattr -dr com.apple.quarantine "/Applications/Space Anarchy.app"`.)
+
+To uninstall, drag Space Anarchy from Applications to the Bin.
+
+The disk image is for Apple Silicon Macs. Intel Macs aren't built
+automatically, because Homebrew no longer has ready-built libraries for them;
+follow [Building the macOS version yourself](#building-the-macos-version-yourself)
+on an Intel Mac to make one.
+
+### Linux
 
 First install a C++ compiler and the SDL2 development libraries:
 
@@ -12,7 +65,7 @@ First install a C++ compiler and the SDL2 development libraries:
 | Fedora | `sudo dnf install gcc-c++ make pkgconf-pkg-config SDL2-devel SDL2_image-devel SDL2_mixer-devel` |
 | Arch | `sudo pacman -S gcc make pkgconf sdl2 sdl2_image sdl2_mixer` |
 
-Then, from this folder:
+Then open a terminal in this folder and run:
 
 ```
 ./configure
@@ -21,45 +74,30 @@ sudo make install
 ```
 
 Type `spaceanarchy` to play. The game also appears in your desktop's
-application menu under Games.
+application menu under Games. To uninstall, run `sudo make uninstall` from
+this folder.
 
-### Options
-
-`./configure --help` lists them. The useful ones:
+`./configure --help` lists the options. The useful ones:
 
 - `--prefix=DIR` installs somewhere other than `/usr/local`. For example
   `./configure --prefix=$HOME/.local` installs just for you, with no `sudo`.
 - `--enable-debug` builds with debug symbols and AddressSanitizer.
 
-### Other make targets
+Other make targets:
 
 - `make run` plays the game straight from this folder without installing it
-- `sudo make uninstall` removes an installed copy
 - `make clean` deletes the built program; `make distclean` also removes the
   settings written by `./configure`
 
-## Installing on Windows
+## Controls
 
-If you downloaded this folder as a zip (**Code > Download ZIP** on GitHub),
-unzip it and double-click `SpaceAnarchy-Setup.exe` in the top folder. It is
-rebuilt automatically whenever the game changes, so it always matches the
-code next to it.
+Arrow keys to move, Left Ctrl to fire. A joypad also works: left stick or
+D-pad to move, A / Cross or the right trigger to fire.
 
-You can also download `SpaceAnarchy-Setup-<version>.exe` from the
-[Releases page](https://github.com/Al88b/sidescrollingspaceshooter/releases)
-(or, for any commit, from the **Windows installer** run on the Actions tab,
-under Artifacts) and run it.
+## Building the installers yourself
 
-The installer puts the game under Program Files, adds
-it to the Start Menu, can add a desktop shortcut, and registers an
-uninstaller in Settings > Apps.
-
-If you would rather not install anything, the `SpaceAnarchy-<version>-portable.zip`
-from the same place holds the same game: unzip it anywhere and run
-`spaceanarchy.exe`.
-
-Windows may show a SmartScreen warning the first time, because the installer
-isn't code-signed. Choose **More info**, then **Run anyway**.
+You only need this to change the game or the installers. GitHub Actions
+builds both installers on every push and commits them to the branch.
 
 ### Building the Windows version yourself
 
@@ -83,33 +121,53 @@ The installer, a portable zip and the unpacked game folder appear in `dist/`.
 `./configure && make` on its own builds just `spaceanarchy.exe`, which
 `make run` will start from this folder.
 
+### Building the macOS version yourself
+
+1. Install the Xcode command line tools and [Homebrew](https://brew.sh), then
+   the libraries:
+
+   ```
+   xcode-select --install
+   brew install pkg-config sdl2 sdl2_image sdl2_mixer dylibbundler
+   ```
+
+2. From this folder:
+
+   ```
+   ./configure
+   make dmg
+   ```
+
+`dist/` then holds `Space Anarchy.app` and the `.dmg` installer. `make app`
+builds just the app. `make` and `sudo make install` also work as on Linux,
+for a command-line `spaceanarchy` that uses Homebrew's libraries.
+
 ### Publishing a release
 
-Push a tag such as `v1.2.0`. The **Windows installer** workflow builds
-`SpaceAnarchy-Setup-1.2.0.exe` and attaches it, with the portable zip, to a
-GitHub Release for that tag.
-
-## Controls
-
-Arrow keys to move, Left Ctrl to fire. A joypad also works: left stick or
-D-pad to move, A / Cross or the right trigger to fire.
+Push a tag such as `v1.2.0`. The **Windows installer** and **macOS installer**
+workflows build `SpaceAnarchy-Setup-1.2.0.exe`, the Windows portable zip and
+`SpaceAnarchy-1.2.0-macOS-arm64.dmg`, and attach them to a GitHub Release for
+that tag.
 
 ## Project layout
 
 ```
-configure                 checks for the compiler and SDL2, writes config.mk
-Makefile                  build, install and uninstall rules
-spaceanarchy.desktop.in   application-menu entry (installed by make install)
-src/                      C++ source files (main.cpp includes the others)
-include/                  header files
-data/images/              sprites, font and background
-data/sounds/              sound effects
-data/music/               background music
-SpaceAnarchy-Setup.exe    Windows installer (rebuilt by GitHub Actions)
-windows/                  Windows icon, installer script and build script
-.github/workflows/        builds the Windows installer on GitHub Actions
+SpaceAnarchy-Setup.exe        Windows installer (rebuilt by GitHub Actions)
+SpaceAnarchy-macos-arm64.dmg  macOS installer (rebuilt by GitHub Actions)
+configure                     checks for the compiler and SDL2, writes config.mk
+Makefile                      build, install and uninstall rules
+spaceanarchy.desktop.in       Linux application-menu entry (installed by make install)
+src/                          C++ source files (main.cpp includes the others)
+include/                      header files
+data/images/                  sprites, font and background
+data/sounds/                  sound effects
+data/music/                   background music
+windows/                      Windows icon, installer script and build script
+macos/                        macOS icon, Info.plist and app/installer build script
+.github/workflows/            builds the installers on GitHub Actions
 ```
 
 At run time the game looks for its data in `$SPACEANARCHY_DATA` if that is
-set, then in a `data` folder next to the program (how the Windows version is
-laid out), then in the directory chosen by `./configure`, then in `./data`.
+set, then in a `data` folder where SDL says the program lives (next to the
+program on Windows, `Contents/Resources` inside the macOS app), then in the
+directory chosen by `./configure`, then in `./data`.

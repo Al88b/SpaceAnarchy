@@ -1,0 +1,119 @@
+# Builds the macOS app and its disk-image installer on every push and pull
+# request, for Apple Silicon Macs (every Mac sold since 2020). Homebrew no
+# longer provides ready-built libraries for Intel Macs, so an Intel build has
+# to compile them all from source; build one on an Intel Mac with "make dmg".
+#
+# The .dmg files are attached to each run as downloadable artifacts (Actions
+# tab > the run > Artifacts). Pushing a tag such as v1.2.0 also publishes them
+# on a GitHub Release with that version number.
+
+name: macOS installer
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest   # Apple Silicon
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the libraries
+        run: |
+          brew update --quiet || true
+          brew install pkg-config sdl2 sdl2_image sdl2_mixer dylibbundler
+
+      - name: Work out the version
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then v="${GITHUB_REF_NAME#v}"; else v="1.0.0"; fi
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+
+      - name: Build the game, app and installer
+        run: |
+          ./configure
+          make dmg
+
+      - name: Check the app runs on its own
+        # Removes Homebrew's SDL libraries, so the app can only use the copies
+        # inside it, starts it, and lists the libraries the running game has
+        # open. A library opened from Homebrew, a missing one, or SDL not
+        # coming from inside the app fails the build.
+        run: |
+          brew uninstall --ignore-dependencies --force sdl2 sdl2-compat sdl2_image sdl2_mixer sdl3 >/dev/null 2>&1 || true
+          export SDL_AUDIODRIVER=dummy
+          "dist/Space Anarchy.app/Contents/MacOS/spaceanarchy" > run.log 2>&1 &
+          pid=$!
+          sleep 8
+          if ! kill -0 $pid 2>/dev/null; then
+            wait $pid; code=$?
+            cat run.log
+            echo "::error::The game quit straight away (code $code)"
+            exit 1
+          fi
+          lsof -p $pid -Fn | sed -n 's/^n//p' | grep -E "\.dylib$" | sort -u > libs.txt
+          kill $pid
+          echo "--- libraries the running game has open from inside the app ---"
+          grep "Space Anarchy.app" libs.txt | sed 's/.*\/Contents\//  Contents\//'
+          if grep -E "^/(opt/homebrew|usr/local)/" libs.txt; then echo "::error::The game opened a library from Homebrew"; exit 1; fi
+          grep -q "Space Anarchy.app/Contents/Frameworks/libSDL2" libs.txt || { echo "::error::SDL2 is not coming from the app"; exit 1; }
+          if [ -f "dist/Space Anarchy.app/Contents/Frameworks/libSDL3.0.dylib" ]; then
+            grep -q "Space Anarchy.app/Contents/Frameworks/libSDL3" libs.txt || { echo "::error::SDL3 is not coming from the app"; cat run.log; exit 1; }
+          fi
+          echo "The game started and runs on the libraries inside the app"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SpaceAnarchy-macOS-${{ runner.arch }}-${{ env.VERSION }}
+          path: dist/SpaceAnarchy-*.dmg
+
+      - name: Put the disk image in the branch
+        # Commits the disk image to the top of the branch as
+        # SpaceAnarchy-macos-arm64.dmg, so it is included when someone
+        # downloads the branch with Code > Download ZIP. Only runs on branch
+        # pushes, and only when the game, its data or the macOS packaging
+        # changed, so the repository doesn't gain a new copy on every push.
+        # Pushes made with GITHUB_TOKEN don't start another workflow run.
+        if: github.event_name == 'push' && github.ref_type == 'branch'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          out=SpaceAnarchy-macos-arm64.dmg
+          rebuild=yes
+          # The checkout is shallow, so fetch the previous tip to compare with
+          if [ -f "$out" ] && [ -n "$BEFORE" ] && \
+             git fetch --no-tags --depth=1 origin "$BEFORE" 2>/dev/null; then
+            if ! git diff --name-only "$BEFORE" HEAD | \
+                 grep -Eq '^(src|include|data|macos)/|^(Makefile|configure)$'; then
+              rebuild=no
+            fi
+          fi
+          if [ "$rebuild" = no ]; then
+            echo "Game files unchanged; keeping the disk image already in the branch"
+            exit 0
+          fi
+          cp dist/SpaceAnarchy-*-macOS-arm64.dmg "$out"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$out"
+          git commit -m "Update $out [skip ci]"
+          # The Windows workflow may have pushed its installer meanwhile
+          for try in 1 2 3; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && \
+              git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 5
+          done
+          exit 1
+
+      - name: Publish a release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/SpaceAnarchy-*.dmg
