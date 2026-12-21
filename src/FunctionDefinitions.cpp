@@ -776,6 +776,9 @@ static void draw(void)
 
     drawHud();
 
+    // Cakes go down before the WINNER / LOSER text so they never cover it
+    drawPointsPods();
+
     if(winTimer > 0)
     {
     // Giant red WINNER! across the top: scale 9 makes each letter 162x252,
@@ -800,7 +803,6 @@ static void draw(void)
     drawSmallText(SCREEN_WIDTH / 2, smallY + lineGap, 255, 255, 255, TEXT_CENTER, 1.0f, "MISERY WILL REIGN IN THE SOLAR SYSTEM FOR MILLENNIA");
     }
 
-    drawPointsPods();
    
 
 }
