@@ -141,6 +141,14 @@ static void winGame(void);
 static int loseTimer = 0;
 static void loseGame(void);
 
+// Where the player was when the last life was lost, so the next life can carry
+// on from there: time into the waves (ms) and the ship's position
+static Uint32 deathElapsed = 0;
+static float  deathX = 0;
+static float  deathY = 0;
+static void loseLife(void);
+static void respawnPlayer(void);
+
 static Laser       *boss = NULL;
 static bool         bossSpawned = false;
 static bool         bossEntering = false;
@@ -491,7 +499,7 @@ static void logic(void)
 
 	if (player == NULL && --stageResetTimer <= 0)
 	{
-		resetStage();
+		respawnPlayer();
 		
 		//addHighscore(stage.score);
 
@@ -862,7 +870,7 @@ static int bulletHitFighter(Laser *b)
 			{
 			playSound(SND_PLAYER_DIE, CH_PLAYER);
 
-			lives--;
+			loseLife();
 			std::cout<<"Lives = "<<lives<<std::endl;
 			}
 			else
@@ -1048,6 +1056,46 @@ Debris *d;
 
 	loseTimer = 0;
 
+}
+
+// Take a life and remember where the player got to
+static void loseLife(void)
+{
+	lives--;
+
+	deathElapsed = SDL_GetTicks() - gameStartTicks;
+	deathX = player->x;
+	deathY = player->y;
+}
+
+// Start the next life from where the last one ended: same point in the waves,
+// same ship position, and the boss keeps the damage it has taken.
+// (startNewGame() still begins from the first wave.)
+static void respawnPlayer(void)
+{
+	int bossHealth = (boss != NULL) ? boss->health : BOSS_HEALTH;
+
+	resetStage();
+
+	gameStartTicks = SDL_GetTicks() - deathElapsed;
+
+	// Don't repeat announcements the player has already heard
+	destroySoundPlayed = (deathElapsed >= WAVE1_START_MS - 2000);
+	bossWarningPlayed = (deathElapsed >= BOSS_SPAWN_MS - 1000);
+
+	player->x = MIN(deathX, SCREEN_WIDTH - player->w);
+	player->y = deathY;
+
+	if (deathElapsed >= BOSS_SPAWN_MS)
+	{
+		spawnBoss();
+		boss->health = bossHealth;
+		bossSpawned = true;
+
+		// The boss flies back in from the right and is deadly to touch,
+		// so start the player in the left half, clear of it
+		player->x = MIN(player->x, SCREEN_WIDTH / 2 - player->w);
+	}
 }
 
 static void doEnemies(void)
@@ -2040,7 +2088,7 @@ static void doBoss(void)
 		player->health = 0;
 		addExplosions(player->x, player->y, 32);
 		playSound(SND_PLAYER_DIE, CH_PLAYER);
-		lives--;
+		loseLife();
 	}
 }
 
